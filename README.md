@@ -7,7 +7,7 @@ Réservation de tickets de car. Le voyageur paie en ligne, un agent Kodaticket a
     npm install
     npm run demo
 
-Ouvrir http://localhost:3002. Comptes : `agent@demo.test`, `superviseur@demo.test`, `admin@demo.test`, `compagnie@demo.test`, `gare@demo.test`, mot de passe `demo1234`.
+Ouvrir http://localhost:3002. Comptes : `70112233` (agent, par numéro), `superviseur@demo.test`, `admin@demo.test`, `compagnie@demo.test`, `gare@demo.test`, mot de passe `demo1234`.
 Les données sont fictives, en mémoire, et effacées à l'arrêt. Pour une commande du jour, l'agent doit d'abord ouvrir sa journée.
 
 ## Brancher Supabase

@@ -11,7 +11,7 @@ export type Follow = { days: Day[]; orders: Order[]; today: { tickets: number; c
 export type Schedule = { id: string; station_id: string; company: string; from: string; destination: string; time: string; price: number; service_fee: number; company_commission: number; active: boolean };
 export type Company = { id: string; name: string; active: boolean };
 export type Station = { id: string; company_id: string; company: string; city: string; name: string; radius_m: number; lat: number; lng: number };
-export type Staff = { id: string; full_name: string; role: string; company: string | null; station: string | null; active: boolean; must_change_password?: boolean };
+export type Staff = { id: string; phone?: string | null; full_name: string; role: string; company: string | null; station: string | null; active: boolean; must_change_password?: boolean };
 export type Catalog = { companies: Company[]; stations: Station[]; schedules: Schedule[]; staff: Staff[] };
 
 export const initials = (name: string) => name.split(/\s+/).filter((w) => /^\p{L}/u.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join("");

@@ -27,7 +27,8 @@ const service = createClient(url, serviceKey, options);
 const none = "00000000-0000-0000-0000-000000000000";
 const denied = (e) => e?.code === "42501" || /permission denied/i.test(e?.message ?? "");
 
-const [journey, overview, password, partner, places, pay, admin, bucket, settings, ...tables] = await Promise.all([
+const [history, journey, overview, password, partner, places, pay, admin, bucket, settings, ...tables] = await Promise.all([
+  anon.rpc("agent_history", { p_month: "2026-01-01" }),
   anon.rpc("open_day", { p_lat: 0, p_lng: 0, p_accuracy: 0 }),
   anon.rpc("admin_overview", { p_days: 30 }),
   anon.rpc("note_password", { p_id: none, p_by: none, p_provisional: true }),
@@ -45,6 +46,7 @@ report(denied(partner.error), "Comptes compagnie et gare installés", "Exécutez
 report(denied(password.error), "Mots de passe provisoires installés", "Exécutez 0003_mots_de_passe.sql dans SQL Editor");
 report(denied(overview.error), "Tableau de bord installé", "Exécutez 0004_tableau_de_bord.sql dans SQL Editor");
 report(denied(journey.error), "Journée de l'agent à jour", "Exécutez 0005_journee_sans_selfie_ni_caisse.sql dans SQL Editor");
+report(denied(history.error), "Compte et historique de l'agent installés", "Exécutez 0006_compte_agent.sql dans SQL Editor");
 report(!admin.error, "Clé secrète du serveur", admin.error?.message);
 report(denied(pay.error), "Un visiteur ne peut pas confirmer un paiement", pay.error?.message ?? "Accès ouvert !");
 report(tables.every((t) => denied(t.error)), "Les tables sont fermées aux visiteurs", "Au moins une table n'a pas répondu « accès refusé »");

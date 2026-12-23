@@ -64,7 +64,8 @@ async function handle(req) {
   }
   if (path.startsWith("/auth/v1/admin/users/") && req.method === "PUT") {
     if (!service) return fail("Interdit", 403);
-    const { rows } = await db.query("update auth.users set password = $2 where id = $1 returning id, email", [path.split("/").pop(), (await req.json()).password]);
+    const { email, password } = await req.json();
+    const { rows } = await db.query("update auth.users set password = coalesce($2, password), email = coalesce($3, email) where id = $1 returning id, email", [path.split("/").pop(), password ?? null, email ?? null]);
     return rows[0] ? json(publicUser(rows[0])) : fail("Introuvable", 404);
   }
   if (path.startsWith("/storage/v1/object/sign/preuves/")) {
@@ -108,5 +109,5 @@ http.createServer(async (req, res) => {
   res.end(Buffer.from(await out.arrayBuffer()));
 }).listen(PORT, "127.0.0.1", () => {
   console.log(`Base de démo prête : http://127.0.0.1:${PORT}`);
-  console.log(`Comptes : agent@demo.test, superviseur@demo.test, admin@demo.test, compagnie@demo.test, gare@demo.test (mot de passe : ${DEMO_PASSWORD})`);
+  console.log(`Comptes : 70112233 (agent), superviseur@demo.test, admin@demo.test, compagnie@demo.test, gare@demo.test (mot de passe : ${DEMO_PASSWORD})`);
 });

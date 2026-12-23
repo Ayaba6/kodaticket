@@ -46,7 +46,9 @@ export async function seedHistory(db) {
         ('KT-DEMO0003', '10:00', 'Mariam Traoré', '70000013', 'paid', null, null), ('KT-DEMO0004', '07:00', 'Salif Compaoré', '70000014', 'confirmed', 'T80412', '14')) v(ref, t, name, phone, status, ticket, seat)
       join public.schedules sc on sc.station_id = 'a0000000-0000-4000-8000-000000000001' and sc.destination = 'Bobo-Dioulasso' and sc.departure_time = v.t::time;
     insert into public.audit_log (at, actor, action, target, details)
-      select confirmed_at, case station_id when 'a0000000-0000-4000-8000-000000000003' then 'd0000000-0000-4000-8000-000000000007'::uuid else 'd0000000-0000-4000-8000-000000000006'::uuid end,
-        'ticket_achete', id, jsonb_build_object('ticket', ticket_number) from public.orders where confirmed_at > now() - interval '2 days' order by confirmed_at;
+      select x.at, ('d0000000-0000-4000-8000-00000000000' || case right(o.station_id::text, 1) when '1' then '1' when '2' then '6' else '7' end)::uuid,
+        x.action, o.id, case when x.action = 'ticket_achete' then jsonb_build_object('ticket', o.ticket_number) else '{}' end
+      from public.orders o cross join lateral (values (o.confirmed_at, 'ticket_achete'), (o.delivered_at, 'ticket_remis')) x(at, action)
+      where x.at > now() - interval '75 days' order by x.at;
   `);
 }

@@ -72,7 +72,7 @@ export async function seedDemo(db) {
         ('a0000000-0000-4000-8000-000000000003', 'Ouagadougou', 8000)) s(id, dest, price),
         unnest(array['07:00', '10:00', '14:00', '18:00', '22:30']) t;
     insert into auth.users (id, email, password) values
-      ('d0000000-0000-4000-8000-000000000001', 'agent@demo.test', '${DEMO_PASSWORD}'),
+      ('d0000000-0000-4000-8000-000000000001', '22670112233@agent.kodaticket.invalid', '${DEMO_PASSWORD}'),
       ('d0000000-0000-4000-8000-000000000002', 'superviseur@demo.test', '${DEMO_PASSWORD}'),
       ('d0000000-0000-4000-8000-000000000003', 'admin@demo.test', '${DEMO_PASSWORD}'),
       ('d0000000-0000-4000-8000-000000000004', 'compagnie@demo.test', '${DEMO_PASSWORD}'),
@@ -84,5 +84,6 @@ export async function seedDemo(db) {
     insert into public.profiles (id, full_name, role, station_id, company_id) values
       ('d0000000-0000-4000-8000-000000000004', 'Direction Sahel Express', 'company', null, 'c0000000-0000-4000-8000-000000000001'),
       ('d0000000-0000-4000-8000-000000000005', 'Chef de gare Ouaga', 'station', 'a0000000-0000-4000-8000-000000000001', null);
+    update public.profiles set phone = '70112233' where id = 'd0000000-0000-4000-8000-000000000001';
   `);
 }

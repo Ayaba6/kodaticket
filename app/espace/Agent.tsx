@@ -6,13 +6,14 @@ import { getPosition, uploadPhoto } from "@/lib/device";
 import { clock, day, francs, isoDay } from "@/lib/format";
 import { call } from "@/lib/supabase";
 import { useLive } from "@/lib/useLive";
+import { History, Me } from "./Me";
 import Shell, { usePlace, type Account } from "./console/Shell";
 import { Empty, Form, initials, Loading, matches, plural, Search, Tag, useUi, type Live } from "./console/ui";
 
 type Day = { status: "pending" | "open" | "rejected" | "closed"; opened_at: string; closed_at: string | null; distance_m: number; accuracy_m: number; spent: number; tickets: number };
 type Order = { id: string; schedule_id: string; reference: string; status: "paid" | "confirmed" | "delivered"; name: string; phone: string; to: string; date: string; time: string; price: number; paid_at: string; delivered_at: string | null; ticket_number: string | null; seat: string | null; locked: boolean };
 type Data = { day: Day | null; orders: Order[] };
-const KEYS = ["acheter", "remettre", "remis"] as const;
+const OPEN = ["acheter", "remettre", "historique", "compte"] as const, CLOSED = ["journee", "historique", "compte"] as const;
 
 const hour = (iso: string) => clock(iso).split(/[,à]\s*/).pop();
 /** Temps restant avant le départ (le Burkina est à l'heure UTC). */
@@ -26,21 +27,22 @@ function left(o: Order) {
 
 export default function Agent(account: Account) {
   const live = useLive<Data>("agent_dashboard");
-  const { section } = usePlace(KEYS);
   const open = live.data?.day?.status === "open";
+  const { section } = usePlace<string>(open ? OPEN : CLOSED);
   const of = (status: Order["status"]) => live.data?.orders.filter((o) => o.status === status) ?? [];
   const buy = of("paid"), give = of("confirmed");
-  const sections = open ? [
+  const sections = [...(open ? [
     { key: "acheter", label: "À acheter", icon: "ticket" as const, count: buy.length },
     { key: "remettre", label: "À remettre", icon: "users" as const, count: give.length },
-    { key: "remis", label: "Remis", icon: "check" as const }] : [];
+  ] : [{ key: "journee", label: "Ma journée", icon: "map" as const }]),
+    { key: "historique", label: "Historique", icon: "list" as const }, { key: "compte", label: "Compte", icon: "user" as const }];
 
   return (
     <Shell account={account} role="Agent" sections={sections} current={section} offline={!!live.error && !live.data} bottom>
-      {!live.data ? <Loading error={live.error} /> : !open ? <Start live={live} account={account} /> : <>
+      {open && <Bell orders={buy} />}
+      {section === "historique" ? <History /> : section === "compte" ? <Me account={account} /> : !live.data ? <Loading error={live.error} /> : !open ? <Start live={live} account={account} /> : <>
         <Status live={live} day={live.data.day!} waiting={buy.length} toGive={give.length} />
-        <Bell orders={buy} />
-        {section === "acheter" ? <Buy live={live} orders={buy} userId={account.profile.id} /> : section === "remettre" ? <Give live={live} orders={give} /> : <Given orders={of("delivered")} />}
+        {section === "acheter" ? <Buy live={live} orders={buy} userId={account.profile.id} /> : <Give live={live} orders={give} />}
       </>}
     </Shell>
   );
@@ -161,10 +163,4 @@ function Give({ live, orders }: { live: Live<Data>; orders: Order[] }) {
       </Sheet>}
     </>
   );
-}
-
-function Given({ orders }: { orders: Order[] }) {
-  const rows = [...orders].sort((a, b) => b.delivered_at!.localeCompare(a.delivered_at!));
-  return <section className="panel">{rows.length === 0 ? <Empty icon="ticket" title="Aucun ticket remis pour le moment">Ceux que vous remettez aujourd’hui s’affichent ici.</Empty> : <ul className="lines">{rows.map((o) => (
-    <li key={o.id}><i className="dot good" /><p><strong>{o.name}</strong><span>{o.time} vers {o.to}, ticket {o.ticket_number}</span></p><p className="end"><strong>{hour(o.delivered_at!)}</strong></p></li>))}</ul>}</section>;
 }

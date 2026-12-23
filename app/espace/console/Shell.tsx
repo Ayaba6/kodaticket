@@ -49,12 +49,12 @@ export default function Shell({ account: { profile, reload, signOut }, role, sec
           <div className="me">
             <span className="avatar" aria-hidden="true">{initials(profile.name)}</span>
             <p><strong>{profile.name}</strong>{role}</p>
-            <button aria-label="Changer mon mot de passe" title="Changer mon mot de passe" onClick={() => setChanging(true)}><Icon name="key" size={19} /></button>
-            <button aria-label="Se déconnecter" title="Se déconnecter" onClick={signOut}><Icon name="out" size={19} /></button>
+            {!bottom && <><button aria-label="Changer mon mot de passe" title="Changer mon mot de passe" onClick={() => setChanging(true)}><Icon name="key" size={19} /></button>
+            <button aria-label="Se déconnecter" title="Se déconnecter" onClick={signOut}><Icon name="out" size={19} /></button></>}
           </div>
         </aside>
         <div className="work">
-          <header className="title"><h1>{sections.find((s) => s.key === current)?.label ?? "Ma journée"}</h1><span className={`live ${offline ? "off" : ""}`}>{offline ? "Hors connexion" : "En direct"}</span></header>
+          <header className="title"><h1>{sections.find((s) => s.key === current)?.label ?? ""}</h1><span className={`live ${offline ? "off" : ""}`}>{offline ? "Hors connexion" : "En direct"}</span></header>
           {children}
         </div>
         {question && <Sheet title={question.title} onClose={() => setQuestion(undefined)}>

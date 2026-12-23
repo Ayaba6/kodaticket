@@ -11,7 +11,7 @@ const ACTIONS: Record<string, [string, string?]> = {
   ticket_achete: ["a acheté un ticket", "good"], ticket_remis: ["a remis un ticket", "good"], code_errone: ["a saisi un code faux", "warn"], code_debloque: ["a débloqué un code", "warn"], car_complet: ["a signalé un car complet", "warn"],
   compagnie_ajoutee: ["a ajouté une compagnie"], compagnie_suspendue: ["a suspendu une compagnie", "bad"], compagnie_activee: ["a réactivé une compagnie", "good"], gare_ajoutee: ["a ajouté une gare"],
   horaire_ajoute: ["a ajouté un horaire"], horaire_modifie: ["a modifié un horaire"], depart_ferme: ["a fermé un départ", "warn"], depart_rouvert: ["a rouvert un départ"],
-  compte_cree: ["a créé un compte"], compte_active: ["a réactivé un compte", "good"], compte_desactive: ["a désactivé un compte", "bad"],
+  numero_change: ["a changé le numéro d’un agent", "warn"], compte_cree: ["a créé un compte"], compte_active: ["a réactivé un compte", "good"], compte_desactive: ["a désactivé un compte", "bad"],
   mot_de_passe_provisoire: ["a donné un mot de passe provisoire", "warn"], mot_de_passe_change: ["a changé son mot de passe"],
 };
 function detail({ action, details: d }: Line) {

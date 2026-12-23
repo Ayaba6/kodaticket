@@ -2,12 +2,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { call, supabase } from "@/lib/supabase";
 import { message } from "@/lib/format";
+import { phoneDigits, phoneLogin } from "@/lib/phone";
 import Agent from "./Agent";
 import Console from "./console/Console";
 import Partner from "./Partner";
 import Password from "./Password";
 
-export type Profile = { id: string; name: string; role: "agent" | "supervisor" | "admin" | "company" | "station"; station: string | null; city: string | null; company: string | null; must_change_password?: boolean };
+export type Profile = { id: string; name: string; role: "agent" | "supervisor" | "admin" | "company" | "station"; station: string | null; city: string | null; company: string | null; phone?: string | null; must_change_password?: boolean };
 const ROLES = { agent: "Agent", supervisor: "Superviseur", admin: "Super administrateur", company: "Compagnie", station: "Gare" };
 
 export default function StaffPage() {
@@ -29,9 +30,11 @@ export default function StaffPage() {
   async function login(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    const who = String(f.get("who")).trim(), number = phoneDigits(who);
+    if (!who.includes("@") && !number) return setError("Tapez votre numéro à 8 chiffres ou votre adresse e-mail");
     setBusy(true); setError("");
-    const { error } = await supabase.auth.signInWithPassword({ email: String(f.get("email")), password: String(f.get("password")) });
-    if (error) setError(/fetch|network/i.test(error.message) ? "Connexion impossible. Vérifiez votre réseau." : "Adresse ou mot de passe incorrect");
+    const { error } = await supabase.auth.signInWithPassword({ email: who.includes("@") ? who : phoneLogin(number!), password: String(f.get("password")) });
+    if (error) setError(/fetch|network/i.test(error.message) ? "Connexion impossible. Vérifiez votre réseau." : "Identifiant ou mot de passe incorrect");
     else await load().catch((e) => setError(message(e)));
     setBusy(false);
   }
@@ -43,7 +46,7 @@ export default function StaffPage() {
       <h1>Espace pro</h1>
       <p className="soft">Pour les compagnies, les gares et l’équipe Kodaticket.</p>
       {error && <p className="msg bad" role="alert">{error}</p>}
-      <label>Adresse e-mail<input name="email" type="email" required autoComplete="username" /></label>
+      <label>Numéro de téléphone ou e-mail<input name="who" required autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} /></label>
       <label>Mot de passe<input name="password" type="password" required autoComplete="current-password" /></label>
       <button disabled={busy}>Se connecter</button>
     </form>
