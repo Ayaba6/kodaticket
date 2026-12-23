@@ -11,7 +11,8 @@
     "demo:db": "node demo/server.mjs",
     "demo": "node demo/run.mjs",
     "test": "node --test tests/",
-    "check:supabase": "node --env-file=.env scripts/check-supabase.mjs"
+    "check:supabase": "node --env-file=.env scripts/check-supabase.mjs",
+    "images": "node scripts/build-images.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

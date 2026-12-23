@@ -1,4 +1,4 @@
-// Lance la base de démo et l'application ensemble.
+// Lance la base de démo et l'application ensemble. « start » : version compilée (hors connexion actif).
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -12,7 +12,7 @@ const env = {
   NEXT_PUBLIC_DEMO: "1",
 };
 const run = (args) => spawn(process.execPath, args, { cwd: root, env, stdio: "inherit" });
-const children = [run(["demo/server.mjs"]), run(["node_modules/next/dist/bin/next", "dev"])];
+const children = [run(["demo/server.mjs"]), run(["node_modules/next/dist/bin/next", process.argv[2] === "start" ? "start" : "dev"])];
 const stop = () => { for (const c of children) c.kill(); };
 for (const c of children) c.on("exit", () => { stop(); process.exit(); });
 process.on("SIGINT", stop);

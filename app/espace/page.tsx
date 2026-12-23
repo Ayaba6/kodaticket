@@ -23,7 +23,7 @@ export default function StaffPage() {
     const { data } = await supabase.auth.getSession();
     if (!data.session) return setProfile(null);
     const p = await call<Profile | null>("my_profile");
-    if (!p) { await supabase.auth.signOut(); setError("Ce compte n'a pas accès à l'espace équipe"); }
+    if (!p) { await supabase.auth.signOut(); setError("Ce compte n'a pas accès à l'espace pro"); }
     setProfile(p);
   }, []);
   useEffect(() => { load().catch((e) => { setError(message(e)); setProfile(null); }); }, [load]);
@@ -40,8 +40,10 @@ export default function StaffPage() {
 
   if (profile === undefined) return <p>Chargement…</p>;
   if (profile === null) return (
-    <form className="card grid" onSubmit={login}>
-      <h1>Espace équipe</h1>
+    <form className="card grid login" onSubmit={login}>
+      <img src="/images/logo.svg" alt="" width={112} height={60} />
+      <h1>Espace pro</h1>
+      <p className="soft">Pour les compagnies, les gares et l’équipe Kodaticket.</p>
       {error && <p className="msg bad" role="alert">{error}</p>}
       <label>Adresse e-mail<input name="email" type="email" required autoComplete="username" /></label>
       <label>Mot de passe<input name="password" type="password" required autoComplete="current-password" /></label>
