@@ -39,9 +39,9 @@ const hero = svg(2400, 800, `<rect width="2400" height="800" fill="${C.deep}"/><
 ${at(1430, 610, 1.25, baobab())}${at(900, 590, 0.55, baobab())}${at(-250, 610, 0.9, baobab())}${at(1840, 604, 0.6, baobab())}
 ${at(1240, 625, 0.95, hut())}${at(1140, 632, 0.75, hut())}${at(640, 626, 0.6, hut())}</g>
 <rect y="640" width="2400" height="160" fill="${C.leaf}"/>${road(2400, 660, 92)}<rect y="752" width="2400" height="48" fill="${C.green}"/>`);
-const heroMobile = svg(800, 1000, `<rect width="800" height="1000" fill="${C.deep}"/><rect y="470" width="800" height="530" fill="${C.red}"/><rect y="600" width="800" height="400" fill="${C.ember}"/>${star(640, 552, 92)}
-<path d="M0 730c150-70 300-40 420-20s260-50 380 0v290H0z" fill="${C.dark}"/><path d="M0 780c220-40 420 20 800-10v230H0z" fill="${C.green}"/>
-${at(110, 830, 0.95, baobab())}${at(560, 830, 0.8, hut())}${at(680, 836, 0.95, hut())}<rect y="840" width="800" height="160" fill="${C.leaf}"/>${road(800, 868, 92)}<rect y="960" width="800" height="40" fill="${C.green}"/>`);
+// Décor de nuit : la route et le car sont ajoutés en CSS
+const night = svg(1200, 360, `<rect width="1200" height="360" fill="#14211b"/>${[[90, 60], [210, 120], [330, 44], [470, 96], [640, 50], [720, 140], [1010, 70], [1130, 130], [40, 170], [560, 160]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff" opacity=".6"/>`).join("")}${star(860, 110, 74)}
+<path d="M0 250c150-70 330-30 520-46s300-50 680 16v140H0z" fill="#0b3d22"/><path d="M0 290c260-40 520 10 760-14s300-10 440 10v74H0z" fill="#0a5c31"/>${at(190, 300, 0.7, baobab("#07100b"))}${at(1040, 300, 0.85, baobab("#07100b"))}${at(680, 304, 0.55, hut())}${at(610, 306, 0.42, hut())}`);
 
 // Tour de terre avec ses pièces de bois (style soudanais)
 const tower = (x, w, h, base) => `<path d="M${x - w / 2} ${base}L${x - w * 0.3} ${base - h}Q${x} ${base - h - 26} ${x + w * 0.3} ${base - h}L${x + w / 2} ${base}z" fill="#f3ead8"/><path d="M${x + w * 0.06} ${base}L${x + w * 0.08} ${base - h - 12}Q${x + w * 0.2} ${base - h - 12} ${x + w * 0.3} ${base - h}L${x + w / 2} ${base}z" fill="#d9c7a6"/>
@@ -64,11 +64,11 @@ const cities = {
 
 // Logo : le drapeau en forme de ticket
 const ticket = (id) => `<clipPath id="${id}"><path d="M76 150h360a18 18 0 0 1 18 18v52a36 36 0 0 0 0 72v52a18 18 0 0 1-18 18H76a18 18 0 0 1-18-18v-52a36 36 0 0 0 0-72v-52a18 18 0 0 1 18-18z"/></clipPath><g clip-path="url(#${id})"><rect x="50" y="140" width="420" height="116" fill="${C.red}"/><rect x="50" y="256" width="420" height="116" fill="${C.green}"/><path d="M350 160v200" stroke="#fff" stroke-width="9" stroke-dasharray="17 15"/></g>${star(204, 262, 74)}`;
-const icon = svg(512, 512, `<rect width="512" height="512" fill="#fff7dc"/><g transform="rotate(-9 256 256)">${ticket("t")}</g>`);
-const maskable = svg(512, 512, `<rect width="512" height="512" fill="#fff7dc"/><g transform="translate(61 61) scale(.76) rotate(-9 256 256)">${ticket("t")}</g>`);
+const icon = svg(512, 512, `<rect width="512" height="512" fill="#0c1410"/><g transform="rotate(-9 256 256)">${ticket("t")}</g>`);
+const maskable = svg(512, 512, `<rect width="512" height="512" fill="#0c1410"/><g transform="translate(61 61) scale(.76) rotate(-9 256 256)">${ticket("t")}</g>`);
 const logo = svg(396, 212, `<g transform="translate(-58 -150)">${ticket("l")}</g>`);
 
-const files = { "images/hero.svg": hero, "images/hero-mobile.svg": heroMobile, "images/bus.svg": svg(460, 208, bus), "images/logo.svg": logo, "icon.svg": icon };
+const files = { "images/nuit.svg": night, "images/bus.svg": svg(460, 208, bus), "images/logo.svg": logo, "icon.svg": icon };
 for (const [k, v] of Object.entries(cities)) files[`images/${k}.svg`] = svg(600, 400, v);
 for (const [k, v] of Object.entries(files)) writeFileSync(new URL(k, out), v.replace(/\n\s*/g, ""));
 

@@ -1,7 +1,9 @@
 // Hors connexion : pages publiques, styles et images. Jamais les commandes, comptes ou paiements.
-const CACHE = "kodaticket-v1";
+const CACHE = "kodaticket-v3";
 const PAGES = ["/", "/mes-tickets"];
-const FILES = ["/icon.svg", "/images/logo.svg", "/images/hero.svg", "/images/hero-mobile.svg", "/images/bus.svg", "/images/savane.svg"];
+// Sur l'ordinateur de développement, les fichiers changent sans changer de nom : le réseau passe d'abord.
+const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+const FILES = ["/icon.svg", "/images/logo.svg", "/images/nuit.svg", "/images/bus.svg"];
 
 async function storePage(cache, path) {
   const res = await fetch(path, { cache: "no-store" });
@@ -53,6 +55,7 @@ self.addEventListener("fetch", (e) => {
         return res;
       };
       if (!hit) return fresh();
+      if (LOCAL) return fresh().catch(() => hit);
       // Les fichiers _next/static ne changent jamais ; les images sont rafraîchies en arrière-plan.
       if (!url.pathname.startsWith("/_next/")) e.waitUntil(fresh().catch(() => {}));
       return hit;

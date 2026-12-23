@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const env = {
   ...process.env,
+  PORT: process.argv[3] ?? "3002", // jamais 3000 : c'est l'adresse de la version reliée à la vraie base
   NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
   NEXT_PUBLIC_SUPABASE_ANON_KEY: "demo-anon",
   SUPABASE_SERVICE_ROLE_KEY: "demo-service",

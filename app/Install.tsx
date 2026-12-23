@@ -11,6 +11,11 @@ export default function Install() {
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production") navigator.serviceWorker?.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
+    else {
+      // En développement, une ancienne copie hors connexion servirait du code périmé.
+      navigator.serviceWorker?.getRegistrations().then((list) => list.forEach((r) => r.unregister())).catch(() => {});
+      if ("caches" in window) caches.keys().then((keys) => keys.filter((k) => k.startsWith("kodaticket-")).forEach((k) => caches.delete(k))).catch(() => {});
+    }
     let hidden = false;
     try { hidden = localStorage.getItem(KEY) === "non"; } catch { /* stockage refusé */ }
     if (hidden || matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone) return;

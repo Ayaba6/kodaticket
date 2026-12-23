@@ -1,4 +1,4 @@
-export const francs = (n: number) => `${n.toLocaleString("fr-FR")} F`;
+export const francs = (n: number) => `${n.toLocaleString("fr-FR").replace(/\u202f/g, "\u00a0")}\u00a0F`;
 // Le Burkina Faso est à l'heure UTC toute l'année.
 export const isoDay = (offset = 0) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
 export const day = (iso: string) =>

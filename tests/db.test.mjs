@@ -58,7 +58,7 @@ test("pas de commande du jour sans agent présent", async () => {
 });
 
 test("ouverture loin de la gare : décision du superviseur", async () => {
-  const open = (pos, acc = 20) => agent("open_day", { ...pos, p_accuracy: acc, p_cash: 100000, p_selfie: `${AGENT}/s.jpg` });
+  const open = (pos, acc = 20) => agent("open_day", { ...pos, p_accuracy: acc });
   assert.equal(await open(LOIN), "pending");
   await assert.rejects(ticket(AGENT, "X1"), /Ouvrez d'abord/);
   await assert.rejects(open(GARE), /déjà ouverte/);
@@ -121,8 +121,16 @@ test("car complet : tout le départ passe en remboursement", async () => {
   assert.equal((await anon("get_order", { p_token: token })).status, "refunded");
 });
 
-test("fermeture : écart de caisse calculé", async () => {
-  assert.deepEqual(await agent("close_day", { ...GARE, p_cash: 91000 }), { expected: 92000, counted: 91000, gap: -1000 });
+test("journée : tickets et dépense comptés, sans selfie ni caisse", async () => {
+  const { day, orders } = await agent("agent_dashboard");
+  assert.deepEqual([day.tickets, day.spent], [1, 8000]);
+  assert.deepEqual(orders.filter((o) => o.status === "delivered").map((o) => o.ticket_number), ["T-100"]);
+  await assert.rejects(anon("close_day", GARE), /permission denied/);
+  await assert.rejects(anon("open_day", { ...GARE, p_accuracy: 10 }), /permission denied/);
+  await agent("close_day", GARE);
+  const seen = (await sup("supervisor_dashboard")).days.find((d) => d.status === "closed");
+  assert.deepEqual([seen.tickets, seen.spent, seen.close_distance_m], [1, 8000, 0]);
+  assert.ok(!Object.keys(seen).some((k) => /selfie|cash/.test(k)));
 });
 
 test("journal non modifiable", async () => {

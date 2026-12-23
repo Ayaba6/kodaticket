@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { call } from "@/lib/supabase";
 import { day } from "@/lib/format";
+import Road from "@/app/Road";
 import { forgetTicket, savedTickets, saveTicket, STATUS, type Order, type Saved } from "@/lib/tickets";
 
 export default function MyTickets() {
@@ -17,7 +18,7 @@ export default function MyTickets() {
 
   if (!list) return <div className="ticket skeleton" style={{ height: 160 }} role="status" aria-label="Chargement" />;
   if (list.length === 0) return (
-    <div className="empty"><img src="/images/savane.svg" alt="" width={600} height={400} />
+    <div className="empty"><Road />
       <h1>Aucun ticket sur ce téléphone</h1><p className="soft">Vos réservations apparaîtront ici, même sans réseau.</p>
       <a className="button" href="/">Réserver un ticket</a></div>
   );

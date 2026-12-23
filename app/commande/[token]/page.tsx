@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { call } from "@/lib/supabase";
 import { day, francs, message } from "@/lib/format";
+import Road from "@/app/Road";
 import { savedTickets, saveTicket, type Order } from "@/lib/tickets";
 
 const PAYMENT_OPEN = !!process.env.NEXT_PUBLIC_PAYMENT_OPEN;
@@ -39,7 +40,7 @@ export default function OrderPage() {
     setBusy(false);
   }
 
-  if (order === null) return <div className="empty"><img src="/images/savane.svg" alt="" width={600} height={400} /><h1>Commande introuvable</h1><Link className="button" href="/">Réserver un ticket</Link></div>;
+  if (order === null) return <div className="empty"><Road moving={false} /><h1>Commande introuvable</h1><Link className="button" href="/">Réserver un ticket</Link></div>;
   if (!order) return error ? <p className="msg bad" role="alert">{error}</p> : <div className="ticket skeleton" style={{ height: 420 }} role="status" aria-label="Chargement" />;
   const reached = REACHED[order.status];
 
@@ -58,11 +59,12 @@ export default function OrderPage() {
         {order.status === "refunded" && <p className="msg good"><strong>Remboursé :</strong> {francs(order.total)}.</p>}
       </div>
 
+      {order.status === "paid" && <Road />}
       <article className="ticket">
         <header><span>{order.company}</span><span>{order.reference}</span></header>
         <div className="route"><div><span className="hour">{order.time}</span>{order.from}</div><img src="/images/bus.svg" alt="vers" width={92} height={42} /><div>{order.to}<span className="soft small">{day(order.date)}</span></div></div>
-        {reached !== undefined && <ol className="progress">{STEPS.map((s, i) => <li key={s} className={i < reached ? "done" : ""} aria-current={i === reached - 1 ? "step" : undefined}>{s}</li>)}</ol>}
         <div className="tear" />
+        {reached !== undefined && <ol className="progress">{STEPS.map((s, i) => <li key={s} className={i < reached ? "done" : ""} aria-current={i === reached - 1 ? "step" : undefined}>{s}</li>)}</ol>}
         {order.pickup_code && <div className="pickup"><span>Code de retrait</span><div className="code">{order.pickup_code}</div>
           <p className="small">Ne le donnez qu’au moment de recevoir votre ticket.</p></div>}
         <dl>

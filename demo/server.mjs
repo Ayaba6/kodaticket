@@ -2,14 +2,18 @@
 // DÉMO LOCALE UNIQUEMENT : données en mémoire, effacées à l'arrêt.
 import http from "node:http";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { seedHistory } from "./history.mjs";
 import { createDb, seedDemo, rpc, as, DEMO_PASSWORD } from "./db.mjs";
 
 const PORT = Number(process.env.DEMO_DB_PORT ?? 54321);
 const db = await createDb();
 await seedDemo(db);
+await seedHistory(db);
 const sessions = new Map(); // jeton -> utilisateur
 const refresh = new Map();
-const files = new Map();
+const picture = readFileSync(new URL("../public/images/partage.png", import.meta.url));
+const files = new Map([["demo/ticket.jpg", picture]]);
 const signed = new Map();
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");

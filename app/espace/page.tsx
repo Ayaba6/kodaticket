@@ -3,8 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { call, supabase } from "@/lib/supabase";
 import { message } from "@/lib/format";
 import Agent from "./Agent";
-import Supervisor from "./Supervisor";
-import Admin from "./Admin";
+import Console from "./console/Console";
 import Partner from "./Partner";
 import Password from "./Password";
 
@@ -17,7 +16,6 @@ export default function StaffPage() {
   const [busy, setBusy] = useState(false);
   const [changing, setChanging] = useState(false);
   const [notice, setNotice] = useState("");
-  const [tab, setTab] = useState<"suivi" | "catalogue">("suivi");
 
   const load = useCallback(async () => {
     const { data } = await supabase.auth.getSession();
@@ -52,29 +50,24 @@ export default function StaffPage() {
   );
 
   const forced = !!profile.must_change_password;
+  const signOut = async () => { await supabase.auth.signOut(); setProfile(null); setChanging(false); setNotice(""); };
+  const account = { profile, reload: load, signOut };
+  if (!forced && profile.role === "agent") return <Agent {...account} />;
+  if (!forced && (profile.role === "admin" || profile.role === "supervisor")) return <Console {...account} />;
   return (
-    <div className={profile.role === "agent" ? undefined : "wide"}>
+    <div className="wide">
       <div className="row" style={{ marginBottom: "1rem" }}>
         <div><strong>{profile.name}</strong><br />
           <span className="soft small">{ROLES[profile.role]}{profile.company && `, ${profile.company}`}{profile.station && `, ${profile.station} (${profile.city})`}</span></div>
         <div className="row">
           {!forced && <button className="alt" onClick={() => { setChanging(!changing); setNotice(""); }}>{changing ? "Annuler" : "Mot de passe"}</button>}
-          <button className="alt" onClick={async () => { await supabase.auth.signOut(); setProfile(null); setChanging(false); setNotice(""); }}>Se déconnecter</button>
+          <button className="alt" onClick={signOut}>Se déconnecter</button>
         </div>
       </div>
       {notice && <p className="msg good" role="status">{notice}</p>}
       {(forced || changing) && <Password forced={forced} onDone={async () => { await load(); setChanging(false); setNotice("Mot de passe changé. Vos autres appareils sont déconnectés."); }} />}
       {!forced && <>
-      {profile.role === "agent" && <Agent profile={profile} />}
-      {profile.role === "supervisor" && <Supervisor admin={false} />}
       {(profile.role === "company" || profile.role === "station") && <Partner />}
-      {profile.role === "admin" && <>
-        <nav className="tabs">
-          <button className={tab === "suivi" ? "" : "alt"} aria-pressed={tab === "suivi"} onClick={() => setTab("suivi")}>Suivi</button>
-          <button className={tab === "catalogue" ? "" : "alt"} aria-pressed={tab === "catalogue"} onClick={() => setTab("catalogue")}>Compagnies et comptes</button>
-        </nav>
-        {tab === "suivi" ? <Supervisor admin /> : <Admin me={profile.id} />}
-      </>}
       </>}
     </div>
   );
