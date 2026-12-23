@@ -1,5 +1,5 @@
 // Hors connexion : pages publiques, styles et images. Jamais les commandes, comptes ou paiements.
-const CACHE = "kodaticket-v3";
+const CACHE = "kodaticket-v4";
 const PAGES = ["/", "/mes-tickets"];
 // Sur l'ordinateur de développement, les fichiers changent sans changer de nom : le réseau passe d'abord.
 const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);

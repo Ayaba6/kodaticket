@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import { message } from "@/lib/format";
 import { MIN_PASSWORD } from "@/lib/password";
 import { supabase } from "@/lib/supabase";
+import Secret from "./Secret";
 
 export default function Password({ forced, onDone }: { forced: boolean; onDone: () => Promise<void> }) {
   const [error, setError] = useState("");
@@ -32,9 +33,9 @@ export default function Password({ forced, onDone }: { forced: boolean; onDone: 
       <h2>{forced ? "Choisissez votre mot de passe" : "Changer mon mot de passe"}</h2>
       {forced && <p className="soft">Celui que vous avez reçu est provisoire. Choisissez le vôtre pour ouvrir votre espace.</p>}
       {error && <p className="msg bad" role="alert">{error}</p>}
-      <label>{forced ? "Mot de passe provisoire" : "Mot de passe actuel"}<input name="current" type="password" required autoComplete="current-password" /></label>
-      <label>Nouveau mot de passe ({MIN_PASSWORD} caractères minimum)<input name="next" type="password" required minLength={MIN_PASSWORD} autoComplete="new-password" /></label>
-      <label>Répétez le nouveau mot de passe<input name="again" type="password" required autoComplete="new-password" /></label>
+      <Secret label={forced ? "Mot de passe provisoire" : "Mot de passe actuel"} name="current" autoComplete="current-password" />
+      <Secret label={`Nouveau mot de passe (${MIN_PASSWORD} caractères minimum)`} name="next" minLength={MIN_PASSWORD} autoComplete="new-password" />
+      <Secret label="Répétez le nouveau mot de passe" name="again" autoComplete="new-password" />
       <button disabled={busy}>Enregistrer le mot de passe</button>
     </form>
   );

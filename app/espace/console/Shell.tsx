@@ -42,7 +42,7 @@ export default function Shell({ account: { profile, reload, signOut }, role, sec
     <Ui.Provider value={{ notify, confirm }}>
       <div className={`console ${bottom ? "thumb" : ""}`}>
         <aside className="side">
-          <Link href="/" className="brand"><img src="/images/logo.svg" alt="" width={44} height={24} />Kodaticket</Link>
+          <Link href="/" className="brand"><img src="/images/logo.svg" alt="" width={29} height={30} />Kodaticket</Link>
           {sections.length > 0 && <nav ref={menu} aria-label="Sections">{sections.map(({ key, label, icon, count }) => (
             <a key={key} href={`#${key}`} aria-current={current === key ? "page" : undefined}><Icon name={icon} size={20} /><span>{label}</span>
               {!!count && <b aria-label={`${count} à traiter`}>{count}</b>}</a>))}</nav>}

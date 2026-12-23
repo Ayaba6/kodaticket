@@ -62,23 +62,31 @@ const cities = {
   village: `${sky(600, 400, "#fde27a", C.gold, "#fbb52c")}<circle cx="150" cy="120" r="54" fill="${C.red}"/><path d="M0 280c160-40 300 10 600-20v140H0z" fill="${C.leaf}"/>${at(500, 330, 0.9, baobab(C.dark))}${at(210, 330, 1.15, hut())}${at(340, 340, 0.95, hut())}${at(90, 336, 0.8, hut())}<path d="M0 330h600v70H0z" fill="${C.green}"/>`,
 };
 
-// Logo : le drapeau en forme de ticket
-const ticket = (id) => `<clipPath id="${id}"><path d="M76 150h360a18 18 0 0 1 18 18v52a36 36 0 0 0 0 72v52a18 18 0 0 1-18 18H76a18 18 0 0 1-18-18v-52a36 36 0 0 0 0-72v-52a18 18 0 0 1 18-18z"/></clipPath><g clip-path="url(#${id})"><rect x="50" y="140" width="420" height="116" fill="${C.red}"/><rect x="50" y="256" width="420" height="116" fill="${C.green}"/><path d="M350 160v200" stroke="#fff" stroke-width="9" stroke-dasharray="17 15"/></g>${star(204, 262, 74)}`;
-const icon = svg(512, 512, `<rect width="512" height="512" fill="#0c1410"/><g transform="rotate(-9 256 256)">${ticket("t")}</g>`);
-const maskable = svg(512, 512, `<rect width="512" height="512" fill="#0c1410"/><g transform="translate(61 61) scale(.76) rotate(-9 256 256)">${ticket("t")}</g>`);
-const logo = svg(396, 212, `<g transform="translate(-58 -150)">${ticket("l")}</g>`);
+// Logo : un K. Le jambage est un ticket avec ses encoches, les bras sont deux routes aux couleurs du pays.
+const mark = `<path fill="${C.gold}" d="M106 96h70a14 14 0 0 1 14 14V232a24 24 0 0 0 0 48V402a14 14 0 0 1-14 14h-70a14 14 0 0 1-14-14V280a24 24 0 0 0 0-48V110a14 14 0 0 1 14-14z"/><path fill="${C.red}" d="M202 250V202L294 100q5-4 11-4h87q10 0 3 8L256 250z"/><path fill="#00943f" d="M202 262V310L294 412q5 4 11 4h87q10 0 3-8L256 262z"/>`; // de (92,96) à (400,416)
+const tile = (scale, corner = 0) => svg(512, 512, `<rect width="512" height="512" rx="${corner}" fill="#0c1410"/><g transform="translate(256 256) scale(${scale}) translate(-246 -256)">${mark}</g>`);
+const icon = tile(1.05), maskable = tile(0.85), favicon = tile(1.28, 112);
+const logo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="92 96 308 320" width="308" height="320">${mark}</svg>`;
 
-const files = { "images/nuit.svg": night, "images/bus.svg": svg(460, 208, bus), "images/logo.svg": logo, "icon.svg": icon };
+const files = { "images/nuit.svg": night, "images/bus.svg": svg(460, 208, bus), "images/logo.svg": logo, "icon.svg": favicon };
 for (const [k, v] of Object.entries(cities)) files[`images/${k}.svg`] = svg(600, 400, v);
 for (const [k, v] of Object.entries(files)) writeFileSync(new URL(k, out), v.replace(/\n\s*/g, ""));
 
 const png = (src, size, name) => sharp(Buffer.from(src)).resize(size, size).png({ palette: true }).toFile(new URL(name, out).pathname.replace(/^\/([A-Z]:)/i, "$1").replaceAll("%20", " "));
 const share = svg(1200, 630, `<svg width="1200" height="630" viewBox="600 85 1360 715" preserveAspectRatio="xMidYMax slice">${hero}</svg>${at(560, 372, 1.15, bus)}
-<g font-family="Segoe UI, Arial, sans-serif" fill="#fff"><text x="64" y="140" font-size="84" font-weight="800">Kodaticket</text><text x="66" y="204" font-size="38" font-weight="600">Votre ticket de car, sans faire la queue</text></g>`);
+<g font-family="Segoe UI, Arial, sans-serif" fill="#fff"><svg x="64" y="52" width="108" height="108" viewBox="0 0 512 512">${favicon}</svg><text x="194" y="136" font-size="84" font-weight="800">Kodaticket</text><text x="66" y="212" font-size="38" font-weight="600">Votre ticket de car, sans faire la queue</text></g>`);
 await Promise.all([
   png(icon, 192, "icons/icon-192.png"), png(icon, 512, "icons/icon-512.png"), png(maskable, 512, "icons/maskable-512.png"), png(icon, 180, "icons/apple-180.png"),
   sharp(Buffer.from(share)).png({ palette: true }).toFile("public/images/partage.png"),
 ]);
+
+// favicon.ico : trois tailles pour les anciens navigateurs et les favoris
+const sizes = [16, 32, 48], shots = await Promise.all(sizes.map((n) => sharp(Buffer.from(favicon)).resize(n, n).png().toBuffer()));
+const head = Buffer.alloc(6 + 16 * sizes.length);
+head.writeUInt16LE(1, 2); head.writeUInt16LE(sizes.length, 4);
+let offset = head.length;
+sizes.forEach((n, i) => { const p = 6 + 16 * i; head[p] = n; head[p + 1] = n; head.writeUInt16LE(1, p + 4); head.writeUInt16LE(32, p + 6); head.writeUInt32LE(shots[i].length, p + 8); head.writeUInt32LE(offset, p + 12); offset += shots[i].length; });
+writeFileSync(new URL("favicon.ico", out), Buffer.concat([head, ...shots]));
 
 if (process.argv[2]) { // planche de contrôle
   const tiles = [[hero, 0, 0, 900], [svg(460, 208, bus), 920, 0, 420], [icon, 920, 230, 200], [maskable, 1140, 230, 200], ...Object.values(cities).map((c, i) => [svg(600, 400, c), (i % 4) * 340, 470 + Math.floor(i / 4) * 230, 325])];

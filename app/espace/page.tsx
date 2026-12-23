@@ -5,8 +5,10 @@ import { message } from "@/lib/format";
 import { phoneDigits, phoneLogin } from "@/lib/phone";
 import Agent from "./Agent";
 import Console from "./console/Console";
+import Gate from "./Gate";
 import Partner from "./Partner";
 import Password from "./Password";
+import Secret from "./Secret";
 
 export type Profile = { id: string; name: string; role: "agent" | "supervisor" | "admin" | "company" | "station"; station: string | null; city: string | null; company: string | null; phone?: string | null; must_change_password?: boolean };
 const ROLES = { agent: "Agent", supervisor: "Superviseur", admin: "Super administrateur", company: "Compagnie", station: "Gare" };
@@ -39,39 +41,45 @@ export default function StaffPage() {
     setBusy(false);
   }
 
-  if (profile === undefined) return <p>Chargement…</p>;
+  if (profile === undefined) return <div className="opening" role="status" aria-label="Chargement"><img src="/images/logo.svg" alt="" width={62} height={64} /></div>;
   if (profile === null) return (
-    <form className="card grid login" onSubmit={login}>
-      <img src="/images/logo.svg" alt="" width={112} height={60} />
+    <Gate><form className="signin" onSubmit={login}>
       <h1>Espace pro</h1>
       <p className="soft">Pour les compagnies, les gares et l’équipe Kodaticket.</p>
       {error && <p className="msg bad" role="alert">{error}</p>}
       <label>Numéro de téléphone ou e-mail<input name="who" required autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} /></label>
-      <label>Mot de passe<input name="password" type="password" required autoComplete="current-password" /></label>
-      <button disabled={busy}>Se connecter</button>
-    </form>
+      <Secret label="Mot de passe" name="password" autoComplete="current-password" />
+      <button className="big" disabled={busy}>{busy ? "Connexion…" : "Se connecter"}</button>
+      <p className="soft small">Mot de passe oublié ? Demandez-en un nouveau à Kodaticket.</p>
+      <a className="back" href="/">Je suis voyageur, réserver un ticket</a>
+    </form></Gate>
   );
 
   const forced = !!profile.must_change_password;
   const signOut = async () => { await supabase.auth.signOut(); setProfile(null); setChanging(false); setNotice(""); };
   const account = { profile, reload: load, signOut };
-  if (!forced && profile.role === "agent") return <Agent {...account} />;
-  if (!forced && (profile.role === "admin" || profile.role === "supervisor")) return <Console {...account} />;
+  if (forced) return (
+    <Gate>
+      <p className="hi">Bonjour <strong>{profile.name}</strong></p>
+      <Password forced onDone={load} />
+      <button className="back" onClick={signOut}>Se déconnecter</button>
+    </Gate>
+  );
+  if (profile.role === "agent") return <Agent {...account} />;
+  if (profile.role === "admin" || profile.role === "supervisor") return <Console {...account} />;
   return (
     <div className="wide">
       <div className="row" style={{ marginBottom: "1rem" }}>
         <div><strong>{profile.name}</strong><br />
           <span className="soft small">{ROLES[profile.role]}{profile.company && `, ${profile.company}`}{profile.station && `, ${profile.station} (${profile.city})`}</span></div>
         <div className="row">
-          {!forced && <button className="alt" onClick={() => { setChanging(!changing); setNotice(""); }}>{changing ? "Annuler" : "Mot de passe"}</button>}
+          <button className="alt" onClick={() => { setChanging(!changing); setNotice(""); }}>{changing ? "Annuler" : "Mot de passe"}</button>
           <button className="alt" onClick={signOut}>Se déconnecter</button>
         </div>
       </div>
       {notice && <p className="msg good" role="status">{notice}</p>}
-      {(forced || changing) && <Password forced={forced} onDone={async () => { await load(); setChanging(false); setNotice("Mot de passe changé. Vos autres appareils sont déconnectés."); }} />}
-      {!forced && <>
-      {(profile.role === "company" || profile.role === "station") && <Partner />}
-      </>}
+      {changing && <Password forced={false} onDone={async () => { await load(); setChanging(false); setNotice("Mot de passe changé. Vos autres appareils sont déconnectés."); }} />}
+      <Partner />
     </div>
   );
 }
