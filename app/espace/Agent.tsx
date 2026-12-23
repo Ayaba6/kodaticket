@@ -11,7 +11,7 @@ import Shell, { usePlace, type Account } from "./console/Shell";
 import { Empty, Form, initials, Loading, matches, plural, Search, Tag, useUi, type Live } from "./console/ui";
 
 type Day = { status: "pending" | "open" | "rejected" | "closed"; opened_at: string; closed_at: string | null; distance_m: number; accuracy_m: number; spent: number; tickets: number };
-type Order = { id: string; schedule_id: string; reference: string; status: "paid" | "confirmed" | "delivered"; name: string; phone: string; to: string; date: string; time: string; price: number; paid_at: string; delivered_at: string | null; ticket_number: string | null; seat: string | null; locked: boolean };
+type Order = { id: string; schedule_id: string; status: "paid" | "confirmed" | "delivered"; name: string; phone: string; to: string; date: string; time: string; price: number; paid_at: string; delivered_at: string | null; ticket_number: string | null; seat: string | null; locked: boolean };
 type Data = { day: Day | null; orders: Order[] };
 const OPEN = ["acheter", "remettre", "historique", "compte"] as const, CLOSED = ["journee", "historique", "compte"] as const;
 
@@ -109,7 +109,7 @@ function Buy({ live, orders, userId }: { live: Live<Data>; orders: Order[]; user
       {cars.map(([key, list]) => { const [o] = list, rest = left(o); return (
         <section key={key} className="panel car">
           <header><strong className="time">{o.time}</strong><div><h2>{o.to}</h2><p className="soft">{plural(list.length, "ticket")}, {francs(list.reduce((n, x) => n + x.price, 0))} au guichet</p></div><Tag kind={rest.kind}>{rest.text}</Tag></header>
-          <ul className="lines">{list.map((x) => <li key={x.id}><span className="avatar" aria-hidden="true">{initials(x.name)}</span><p><strong>{x.name}</strong><span>{x.reference}</span><span>Payé à {hour(x.paid_at)}</span></p>
+          <ul className="lines">{list.map((x) => <li key={x.id}><span className="avatar" aria-hidden="true">{initials(x.name)}</span><p><strong>{x.name}</strong><span>Payé à {hour(x.paid_at)}</span></p>
             <button onClick={() => { live.clear(); setOpen(x.id); }} aria-label={`Acheter le ticket de ${x.name}`}>Acheter</button></li>)}</ul>
           <button className="quiet full" disabled={live.busy} onClick={() => confirm({ title: "Ce car est complet ?", text: `${day(o.date)}, départ de ${o.time} vers ${o.to}. ${list.length > 1 ? `Les ${list.length} commandes en attente seront remboursées` : "La commande en attente sera remboursée"} et le départ sera fermé à la vente.`, label: "Oui, car complet",
             run: () => live.act(() => call("mark_full", { p_order: o.id })).then((ok) => ok && notify("Départ fermé, remboursement demandé")) })}>Signaler un car complet</button>
@@ -142,12 +142,12 @@ function Give({ live, orders }: { live: Live<Data>; orders: Order[] }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string>();
   const { notify } = useUi();
-  const rows = orders.filter((o) => matches(query, o.name, o.reference, o.phone, o.ticket_number, o.to));
+  const rows = orders.filter((o) => matches(query, o.name, o.phone, o.ticket_number, o.to));
   const order = orders.find((o) => o.id === open);
   return (
     <>
-      {orders.length > 0 && <Search value={query} onChange={setQuery} label="Nom, téléphone ou référence" />}
-      <section className="panel">{rows.length === 0 ? <Empty icon="users" title={orders.length ? "Aucun voyageur ne correspond" : "Aucun ticket à remettre"}>{orders.length ? "Vérifiez le nom ou la référence." : "Les tickets achetés attendent ici leur voyageur."}</Empty> : <ul className="lines">{rows.map((o) => (
+      {orders.length > 0 && <Search value={query} onChange={setQuery} label="Nom, téléphone ou ticket" />}
+      <section className="panel">{rows.length === 0 ? <Empty icon="users" title={orders.length ? "Aucun voyageur ne correspond" : "Aucun ticket à remettre"}>{orders.length ? "Vérifiez le nom ou le numéro." : "Les tickets achetés attendent ici leur voyageur."}</Empty> : <ul className="lines">{rows.map((o) => (
         <li key={o.id}><span className="avatar" aria-hidden="true">{initials(o.name)}</span><p><strong>{o.name}</strong><span>{o.time} vers {o.to}, {left(o).text.toLowerCase()}</span><span>Ticket {o.ticket_number}{o.seat && `, place ${o.seat}`}</span></p>
           {o.locked ? <Tag kind="bad">Code bloqué</Tag> : <button onClick={() => { live.clear(); setOpen(o.id); }} aria-label={`Remettre le ticket de ${o.name}`}>Remettre</button>}</li>))}</ul>}</section>
       {order && <Sheet title={order.name} onClose={() => setOpen(undefined)}>

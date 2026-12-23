@@ -20,7 +20,8 @@ export default function MyTickets() {
   if (list.length === 0) return (
     <div className="empty"><Road />
       <h1>Aucun ticket sur ce téléphone</h1><p className="soft">Vos réservations apparaîtront ici, même sans réseau.</p>
-      <a className="button" href="/">Réserver un ticket</a></div>
+      <a className="button" href="/">Réserver un ticket</a>
+      <p className="other">Vous avez déjà payé ? <a href="/retrouver">Retrouver mon ticket</a></p></div>
   );
   return (
     <>
@@ -42,6 +43,7 @@ export default function MyTickets() {
           </article>
         );
       })}
+      <p className="other">Il manque un ticket ? <a href="/retrouver">Retrouver mon ticket</a></p>
     </>
   );
 }

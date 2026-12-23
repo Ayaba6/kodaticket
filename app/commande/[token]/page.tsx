@@ -5,11 +5,23 @@ import Link from "next/link";
 import { call } from "@/lib/supabase";
 import { day, francs, message } from "@/lib/format";
 import Road from "@/app/Road";
+import { Icon } from "@/app/icons";
 import { savedTickets, saveTicket, type Order } from "@/lib/tickets";
 
 const PAYMENT_OPEN = !!process.env.NEXT_PUBLIC_PAYMENT_OPEN;
 const STEPS = ["Payé", "Acheté", "Remis"];
 const REACHED: Record<string, number> = { pending_payment: 0, paid: 1, confirmed: 2, delivered: 3 };
+
+/** Message que le voyageur garde dans WhatsApp : trajet, référence et lien de sa commande. */
+const keep = (o: Order, link: string) => `https://wa.me/?text=${encodeURIComponent(`Mon ticket Kodaticket
+${o.from} – ${o.to}, ${day(o.date)} à ${o.time}
+${o.company}, ${o.station}
+Voyageur : ${o.name}
+Référence : ${o.reference}
+
+Mon ticket et mon code : ${link}
+
+Ce lien montre le code de retrait. Ne l’envoyez qu’au voyageur.`)}`;
 
 export default function OrderPage() {
   const { token } = useParams<{ token: string }>();
@@ -81,7 +93,13 @@ export default function OrderPage() {
           </div>
         ) : <p className="msg warn pay">Le paiement en ligne n’est pas encore ouvert.</p>)}
       </article>
-      <p className="small soft">Ce ticket est gardé dans <Link href="/mes-tickets">Mes tickets</Link> sur ce téléphone. Ne partagez pas le lien de cette page : il montre votre code.</p>
+      {(order.status === "paid" || order.status === "confirmed") && <section className="card keep">
+        <h2>Gardez votre ticket</h2>
+        <p>Envoyez-le sur votre propre WhatsApp pour le retrouver si vous changez de téléphone.</p>
+        <a className="button" href={keep(order, location.href.split(/[?#]/)[0])} target="_blank" rel="noreferrer"><Icon name="phone" />Envoyer sur WhatsApp</a>
+        <p className="soft small">Sans WhatsApp, notez la référence <strong>{order.reference}</strong>. Avec votre numéro, elle ouvre votre ticket dans <Link href="/retrouver">Retrouver mon ticket</Link>. Ne la donnez à personne, même à l’agent.</p>
+      </section>}
+      <p className="small soft">Ce ticket est aussi gardé dans <Link href="/mes-tickets">Mes tickets</Link> sur ce téléphone. Le lien de cette page montre votre code : ne l’envoyez qu’au voyageur.</p>
     </>
   );
 }

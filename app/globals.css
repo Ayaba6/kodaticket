@@ -125,3 +125,5 @@ td input { min-width:90px; min-height:42px; } td button { min-height:42px; paddi
 .pickup { margin:0 1.1rem 1.2rem; padding:1rem; text-align:center; background:var(--gold); color:#10170f; border-radius:18px; } .pickup p { margin:0; } .code { font-size:3rem; line-height:1.15; font-weight:800; letter-spacing:.12em; margin-right:-.12em; font-variant-numeric:tabular-nums; }
 .ticket dl { padding:0 1.2rem 1.2rem; } .pay { margin:0 1.1rem 1.2rem !important; } .pay button { width:100%; min-height:58px; font-size:1.05rem; } .ticket .bottom { padding:0 1.2rem 1rem; } .mini .hour { font-size:1.5rem; }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
+.keep h2 { margin-bottom:.4rem; } .keep .button { width:100%; margin:.4rem 0 .9rem; } .keep p:last-child { margin:0; } .other { margin-top:1.4rem; } .other a { display:inline-block; padding:.6rem 0; font-weight:600; }
+.keep strong { white-space:nowrap; }

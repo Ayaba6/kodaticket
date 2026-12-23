@@ -10,7 +10,7 @@ import { Empty, Filters, initials, Loading, plural, Search, Tag, useUi } from ".
 import Password from "./Password";
 
 type Kind = "ticket_achete" | "ticket_remis" | "car_complet";
-type Row = { id: number; at: string; action: Kind; reference: string | null; name: string | null; price: number | null; ticket_number: string | null; seat: string | null; status: string | null; to: string; time: string; date: string };
+type Row = { id: number; at: string; action: Kind; name: string | null; price: number | null; ticket_number: string | null; seat: string | null; status: string | null; to: string; time: string; date: string };
 type Page = { rows: Row[]; more: boolean; since: string | null; delivered: number; days: { date: string; tickets: number; spent: number }[] };
 const KINDS: Record<Kind, [string, string]> = { ticket_achete: ["Acheté", "good"], ticket_remis: ["Remis", ""], car_complet: ["Car complet", "warn"] };
 const STATUS: Record<string, string> = { confirmed: "Attend le voyageur", delivered: "Remis au voyageur", refund_due: "À rembourser", refunded: "Remboursé" };
@@ -65,7 +65,7 @@ export function History() {
         <p className="sum"><span>Dépensé au guichet</span><strong>{francs(spent)}</strong></p>
         <p><span>Achetés</span><strong>{bought}</strong></p><p><span>Remis</span><strong>{page.delivered}</strong></p>
       </section>
-      <div className="bar"><Search value={query} onChange={setQuery} label="Voyageur, ticket ou référence" />
+      <div className="bar"><Search value={query} onChange={setQuery} label="Voyageur, ticket ou destination" />
         <Filters label="Type d’opération" value={kind} onChange={setKind} items={[["all", "Tout"], ["ticket_achete", "Achetés"], ["ticket_remis", "Remis"], ["car_complet", "Cars complets"]]} /></div>
       {page.rows.length === 0 && <section className="panel"><Empty icon="list" title={query || kind !== "all" ? "Aucune opération ne correspond" : "Aucune opération ce mois-ci"}>Vos achats et vos remises s’affichent ici.</Empty></section>}
       {dates.map((d) => { const total = page.days.find((x) => x.date === d); return (
@@ -77,7 +77,7 @@ export function History() {
       {open && <Sheet title={open.name ?? "Car complet"} onClose={() => setOpen(undefined)}>
         <div className="tags"><Tag kind={KINDS[open.action][1]}>{KINDS[open.action][0]}</Tag></div>
         <dl><dt>Le</dt><dd>{clock(open.at)}</dd><dt>Départ</dt><dd>{open.time} vers {open.to}, {day(open.date)}</dd>
-          {open.reference && <><dt>Référence</dt><dd>{open.reference}</dd></>}{open.ticket_number && <><dt>Ticket</dt><dd>{open.ticket_number}{open.seat && `, place ${open.seat}`}</dd></>}
+          {open.ticket_number && <><dt>Ticket</dt><dd>{open.ticket_number}{open.seat && `, place ${open.seat}`}</dd></>}
           {open.status && <><dt>Maintenant</dt><dd>{STATUS[open.status] ?? open.status}</dd></>}{open.price !== null && <><dt className="total">Prix au guichet</dt><dd className="total">{francs(open.price)}</dd></>}</dl>
       </Sheet>}
     </>
